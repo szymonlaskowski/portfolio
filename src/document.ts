@@ -203,7 +203,7 @@ ${columns.map(renderColumn).join("\n")}
 
 <header class="name">
   <h1>Szymon<br>Laskowski</h1>
-  <p class="tally">${totalCount} projektów · ${shippedCount} dowiezionych · ${graveyard.length} na cmentarzu</p>
+  <p class="tally">Moje projekty mówią za mnie</p>
 </header>
 
 </body>
@@ -215,6 +215,9 @@ function statsBlock(gzipKilobytes: string): Block {
   return {
     label: `git, stan na ${gitStats.measuredOn}`,
     lines: [
+      { text: `${totalCount} projektów` },
+      { text: `${shippedCount} dowiezionych` },
+      { text: `${graveyard.length} na cmentarzu` },
       { text: `${gitStats.commits} commitów`, note: `od ${gitStats.firstCommit}` },
       { text: `${gitStats.repositories} repozytoriów` },
       { text: `${gitStats.activeDays} dni z commitem` },
