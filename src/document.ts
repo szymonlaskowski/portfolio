@@ -1,28 +1,31 @@
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { contactLinks, gitStats, graveyard, shipped } from "./content";
+import { clientWork, contactLinks, gitStats, graveyard, jobWork, ownWork, softwareThingsWork } from "./content";
+import type { ProjectGroup } from "./content";
 
 const lastCommitDate = execSync("git log -1 --format=%cs").toString().trim();
 const MAX_SIZE_PASSES = 10;
-const WALL_COLUMNS = 4;
-const MIN_ROW_HEIGHT = 34;
 
-type Cell = {
-  title: string;
-  detail: string;
+type Line = {
+  kind?: "project" | "grave";
+  text: string;
+  note?: string;
+  hint?: string;
   url?: string;
-  kind: "label" | "stat" | "entry";
 };
 
+type Block = {
+  label: string;
+  lines: Line[];
+};
+
+const shippedGroups = [ownWork, softwareThingsWork, clientWork, jobWork];
 let shippedCount = 0;
-for (const group of shipped) {
+for (const group of shippedGroups) {
   shippedCount += group.projects.length;
 }
 const totalCount = shippedCount + graveyard.length;
-
-const wallCellCount = buildWall("0").length;
-const wallRows = Math.ceil(wallCellCount / WALL_COLUMNS);
 
 const css = `
     * {
@@ -33,12 +36,18 @@ const css = `
 
     html {
       background: #000;
-      color: #777;
-      font: 11px/1.3 ui-monospace, Menlo, monospace;
+      color: #fff;
+      font: 12px/1.5 ui-monospace, Menlo, monospace;
+      text-transform: lowercase;
     }
 
     body {
-      padding: 20px;
+      counter-reset: project;
+      min-height: 100svh;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px;
     }
 
     a {
@@ -46,58 +55,59 @@ const css = `
       text-decoration: none;
     }
 
-    .wall {
-      height: calc(100svh - 40px);
-      min-height: ${wallRows * MIN_ROW_HEIGHT}px;
-      display: grid;
-      grid-auto-flow: column;
-      grid-template-columns: repeat(${WALL_COLUMNS}, minmax(0, 1fr));
-      grid-template-rows: repeat(${wallRows}, 1fr);
-      gap: 0 32px;
-    }
-
-    .cell {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .cell b,
-    .cell span {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .cell b {
-      color: #bbb;
-    }
-
-    .label {
-      justify-content: flex-end;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: .12em;
-    }
-
-    .stat b {
-      color: #fff;
-      font: 900 18px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-stretch: condensed;
-    }
-
-    a.cell:hover,
-    a.cell:focus-visible {
+    a:hover,
+    a:focus-visible {
       background: #fff;
       color: #000;
       outline: 0;
     }
 
-    a.cell:hover b,
-    a.cell:focus-visible b {
+    .column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .column:nth-child(n + 3) {
+      text-align: right;
+    }
+
+    section a,
+    section p {
+      display: block;
+      width: fit-content;
+    }
+
+    .column:nth-child(n + 3) a,
+    .column:nth-child(n + 3) p {
+      margin-left: auto;
+    }
+
+    h2,
+    .note {
+      color: #777;
+      font-weight: 400;
+      font-size: inherit;
+    }
+
+    .project::before,
+    .grave::before {
+      counter-increment: project;
+      content: counter(project, decimal-leading-zero) "  ";
+      white-space: pre;
+      color: #444;
+    }
+
+    .grave,
+    .grave .note {
+      color: #555;
+    }
+
+    a:hover .note,
+    a:focus-visible .note,
+    a:hover::before,
+    a:focus-visible::before {
       color: #000;
     }
 
@@ -107,7 +117,7 @@ const css = `
       display: grid;
       place-content: center;
       text-align: center;
-      color: #fff;
+      text-transform: none;
       mix-blend-mode: difference;
       pointer-events: none;
     }
@@ -120,28 +130,26 @@ const css = `
     }
 
     .tally {
-      margin-top: 24px;
-      padding: 0 20px;
-      font-size: 13px;
+      margin-top: 28px;
+      padding: 0 16px;
+      font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: .08em;
+      letter-spacing: .3em;
     }
 
     @media (max-width: 900px) {
-      .wall {
-        height: auto;
-        min-height: 0;
-        grid-auto-flow: row;
+      body {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
+        gap: 32px;
       }
 
-      .cell {
-        padding: 5px 0;
+      .column:nth-child(n + 3) {
+        text-align: left;
       }
 
-      .label {
-        padding-top: 32px;
+      .column:nth-child(n + 3) a,
+      .column:nth-child(n + 3) p {
+        margin-left: 0;
       }
 
       h1 {
@@ -166,6 +174,13 @@ export function renderDocument() {
 }
 
 function renderDocumentWithSize(gzipKilobytes: string) {
+  const columns: Block[][] = [
+    [statsBlock(gzipKilobytes), groupBlock(ownWork)],
+    [groupBlock(softwareThingsWork), groupBlock(jobWork)],
+    [groupBlock(clientWork), contactBlock()],
+    [graveyardBlock()],
+  ];
+
   return `<!-- Cześć. Tak, to specjalnie. -->
 <!DOCTYPE html>
 <html lang="pl">
@@ -184,9 +199,7 @@ function renderDocumentWithSize(gzipKilobytes: string) {
 </head>
 <body>
 
-<main class="wall">
-${buildWall(gzipKilobytes).map(renderCell).join("\n")}
-</main>
+${columns.map(renderColumn).join("\n")}
 
 <header class="name">
   <h1>Szymon<br>Laskowski</h1>
@@ -198,51 +211,67 @@ ${buildWall(gzipKilobytes).map(renderCell).join("\n")}
 `;
 }
 
-function buildWall(gzipKilobytes: string) {
-  const cells: Cell[] = [
-    { kind: "label", title: `Statystyki z gita, stan na ${gitStats.measuredOn}`, detail: "" },
-    { kind: "stat", title: formatNumber(gitStats.commits), detail: `commitów od ${gitStats.firstCommit}` },
-    { kind: "stat", title: formatNumber(gitStats.repositories), detail: "repozytoriów" },
-    { kind: "stat", title: formatNumber(gitStats.activeDays), detail: "dni z commitem" },
-    { kind: "stat", title: formatNumber(gitStats.busiestDayCommits), detail: "commitów jednego dnia, rekord" },
-    { kind: "stat", title: formatNumber(gitStats.afterMidnightCommits), detail: "commitów po północy" },
-    { kind: "stat", title: formatNumber(gitStats.weekendCommits), detail: "commitów w weekendy" },
-    { kind: "stat", title: `${gzipKilobytes} KB`, detail: "waży ta strona, bez obrazków i fontów" },
-  ];
+function statsBlock(gzipKilobytes: string): Block {
+  return {
+    label: `git, stan na ${gitStats.measuredOn}`,
+    lines: [
+      { text: `${gitStats.commits} commitów`, note: `od ${gitStats.firstCommit}` },
+      { text: `${gitStats.repositories} repozytoriów` },
+      { text: `${gitStats.activeDays} dni z commitem` },
+      { text: `${gitStats.busiestDayCommits} commitów`, note: "rekord dnia" },
+      { text: `${gitStats.afterMidnightCommits} commitów`, note: "po północy" },
+      { text: `${gitStats.weekendCommits} commitów`, note: "w weekendy" },
+      { text: `${gzipKilobytes} kb`, note: "waży ta strona" },
+    ],
+  };
+}
 
-  for (const group of shipped) {
-    cells.push({ kind: "label", title: `${group.label} ${group.projects.length}`, detail: "" });
-    for (const project of group.projects) {
-      const commits = project.commits === undefined ? "" : ` · ${formatNumber(project.commits)}`;
-      cells.push({ kind: "entry", title: `${project.name}${commits}`, detail: project.summary, url: project.url });
-    }
+function groupBlock(group: ProjectGroup): Block {
+  const lines: Line[] = [];
+  for (const project of group.projects) {
+    const note = project.commits === undefined ? undefined : String(project.commits);
+    lines.push({ kind: "project", text: project.name, note, hint: project.summary, url: project.url });
   }
+  return { label: `${group.label} ${group.projects.length}`, lines };
+}
 
-  cells.push({ kind: "label", title: `Cmentarz ${graveyard.length}`, detail: "" });
+function graveyardBlock(): Block {
+  const lines: Line[] = [];
   for (const grave of graveyard) {
-    cells.push({ kind: "entry", title: `† ${grave.name}`, detail: grave.years });
+    lines.push({ kind: "grave", text: `† ${grave.name}`, note: grave.years });
   }
+  return { label: `cmentarz ${graveyard.length}`, lines };
+}
 
-  cells.push({ kind: "label", title: "Kontakt", detail: "" });
+function contactBlock(): Block {
+  const lines: Line[] = [];
   for (const link of contactLinks) {
-    cells.push({ kind: "entry", title: link.label, detail: link.href.replace("mailto:", "").replace("https://", ""), url: link.href });
+    lines.push({ text: link.label, url: link.href });
   }
-  cells.push({ kind: "entry", title: "Źródło", detail: `wersja z ${lastCommitDate}`, url: "/zrodlo" });
-
-  return cells;
+  lines.push({ text: "źródło", note: lastCommitDate, url: "/zrodlo" });
+  return { label: "kontakt", lines };
 }
 
-function renderCell(cell: Cell) {
-  if (cell.kind === "label") {
-    return `  <h2 class="cell label">${cell.title}</h2>`;
-  }
-  const content = `<b>${cell.title}</b><span>${cell.detail}</span>`;
-  if (cell.url === undefined) {
-    return `  <p class="cell ${cell.kind}">${content}</p>`;
-  }
-  return `  <a class="cell ${cell.kind}" href="${cell.url}">${content}</a>`;
+function renderColumn(blocks: Block[]) {
+  return `<div class="column">
+${blocks.map(renderBlock).join("\n")}
+</div>`;
 }
 
-function formatNumber(value: number) {
-  return value.toLocaleString("pl-PL");
+function renderBlock(block: Block) {
+  return `  <section>
+    <h2>${block.label}</h2>
+${block.lines.map(renderLine).join("\n")}
+  </section>`;
+}
+
+function renderLine(line: Line) {
+  const note = line.note === undefined ? "" : ` <span class="note">${line.note}</span>`;
+  const content = `${line.text}${note}`;
+  const kindClass = line.kind === undefined ? "" : ` class="${line.kind}"`;
+  if (line.url === undefined) {
+    return `    <p${kindClass}>${content}</p>`;
+  }
+  const hint = line.hint === undefined ? "" : ` title="${line.hint}"`;
+  return `    <a${kindClass} href="${line.url}"${hint}>${content}</a>`;
 }

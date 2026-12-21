@@ -26,63 +26,64 @@ export const gitStats = {
   weekendCommits: 1487,
 };
 
-export const shipped: ProjectGroup[] = [
-  {
-    label: "Własne",
-    projects: [
-      { name: "Grafeo", summary: "Grafiki i czas pracy dla sieci lokali.", url: "https://grafeo.app", commits: 2732 },
-      { name: "RynkoRadar", summary: "Ceny mieszkań w Polsce na mapie.", url: "https://rynkoradar.pl", commits: 1219 },
-      { name: "Klasykoteka", summary: "Ogłoszenia klasycznych aut.", url: "https://www.klasykoteka.pl/", commits: 340 },
-      { name: "Co Przeszło", summary: "Ustawy po ludzku. I kto jak głosował.", url: "https://coprzeszlo.pl/", commits: 310 },
-      { name: "Who's Delusional", summary: "Wrzucasz kłótnię, obcy głosują.", url: "https://whosdelusional.com", commits: 168 },
-      { name: "freeresumefrfr", summary: "Kreator CV bez paywalla.", url: "https://freeresumefrfr.vercel.app", commits: 55 },
-      { name: "Hold the Crown", summary: "Jedna korona. Nosi ją ten, kto zapłacił ostatni.", url: "https://holdthecrown.bid", commits: 46 },
-      { name: "Teammate Bot", summary: "Bot na Teamsie, który zna firmę.", url: "https://github.com/szymonlaskowski/teammate-bot", commits: 44 },
-      { name: "Kalkulator JDG", summary: "Ile zapłacisz ZUS i PIT w 2026.", url: "https://jdg-calculator.vercel.app", commits: 21 },
-      { name: "JustTodo", summary: "Lista zadań w pasku menu macOS.", url: "https://github.com/szymonlaskowski/justtodo", commits: 20 },
-      { name: "Clocky", summary: "Timer pomodoro na desktop.", url: "https://github.com/szymonlaskowski/clocky", commits: 13 },
-      { name: "Otomoto Notifier", summary: "SMS o dobrej ofercie.", url: "https://github.com/szymonlaskowski/otomoto-notifier", commits: 7 },
-    ],
-  },
-  {
-    label: "Software Things",
-    projects: [
-      { name: "Eticod", summary: "Producent etykiet.", url: "https://eticod.pl", commits: 281 },
-      { name: "Avantpage", summary: "Tłumaczenia dla branż regulowanych.", url: "https://avantpage.com", commits: 278 },
-      { name: "Discidius", summary: "Dashboardy do monitoringu sieci.", url: "https://discidius.com/", commits: 123 },
-      { name: "Paczki Mikołajkowe", summary: "Gotowe paczki dla przedszkoli i szkół.", url: "https://paczkimikolajkowe.pl", commits: 83 },
-      { name: "NoviaMed", summary: "Przychodnia.", url: "https://noviamed.com.pl", commits: 68 },
-      { name: "Bielsko-Biała", summary: "Portal miasta.", url: "https://bielsko-biala.pl/" },
-      { name: "RCKiK Katowice", summary: "Centrum krwiodawstwa.", url: "https://rckik-katowice.pl" },
-      { name: "Clinex", summary: "Środki czystości.", url: "https://clinex.com.pl" },
-      { name: "IAA", summary: "WordPress.", url: "https://iaa.org" },
-      { name: "Power2Future", summary: "WordPress na Bedrocku.", url: "https://power2future.pl" },
-    ],
-  },
-  {
-    label: "Zlecenia",
-    projects: [
-      { name: "Wertes", summary: "Sklep BHP na headless WooCommerce.", url: "https://wertes.vercel.app", commits: 429 },
-      { name: "Trychomed", summary: "Gabinet trychologiczny.", url: "https://trychomed.pl", commits: 384 },
-      { name: "Somea", summary: "Noclegi w Ustroniu.", url: "https://somea.pl", commits: 307 },
-      { name: "Restownia", summary: "Sauny i balie ogrodowe.", url: "https://www.restownia.eu", commits: 226 },
-      { name: "Aktywni", summary: "WordPress.", commits: 119 },
-      { name: "Merkury Gliwice", summary: "Salon łazienek i hurtownia.", url: "https://www.merkurygliwice.pl", commits: 30 },
-      { name: "Mateusz Socha", summary: "Strona komika. Bilety i nagrania.", url: "https://mateuszsocha.com/" },
-      { name: "Unity Stomatologiczne", summary: "Montaż unitów dentystycznych.", url: "https://unity-stomatologiczne.vercel.app" },
-      { name: "Healthy Beauty", summary: "Salon kosmetyczny.", url: "https://healthybeauty.pl" },
-      { name: "Oksiline", summary: "Kosmetyki profesjonalne.", url: "https://oksiline.com" },
-    ],
-  },
-  {
-    label: "Etat",
-    projects: [
-      { name: "Adescom VApp", summary: "Front-end aplikacji operatora.", commits: 514 },
-      { name: "FlowCRM", summary: "CRM dla biur nieruchomości.", commits: 298 },
-      { name: "Wystawka", summary: "Sklep Shoper na Allegro, z magazynem.", commits: 121 },
-    ],
-  },
-];
+export const ownWork: ProjectGroup = {
+  label: "Własne",
+  projects: [
+    { name: "Grafeo", summary: "Grafiki i czas pracy dla sieci lokali.", url: "https://grafeo.app", commits: 2732 },
+    { name: "RynkoRadar", summary: "Ceny mieszkań w Polsce na mapie.", url: "https://rynkoradar.pl", commits: 1219 },
+    { name: "Klasykoteka", summary: "Ogłoszenia klasycznych aut.", url: "https://www.klasykoteka.pl/", commits: 340 },
+    { name: "Co Przeszło", summary: "Ustawy po ludzku. I kto jak głosował.", url: "https://coprzeszlo.pl/", commits: 310 },
+    { name: "Who's Delusional", summary: "Wrzucasz kłótnię, obcy głosują.", url: "https://whosdelusional.com", commits: 168 },
+    { name: "freeresumefrfr", summary: "Kreator CV bez paywalla.", url: "https://freeresumefrfr.vercel.app", commits: 55 },
+    { name: "Hold the Crown", summary: "Jedna korona. Nosi ją ten, kto zapłacił ostatni.", url: "https://holdthecrown.bid", commits: 46 },
+    { name: "Teammate Bot", summary: "Bot na Teamsie, który zna firmę.", url: "https://github.com/szymonlaskowski/teammate-bot", commits: 44 },
+    { name: "Kalkulator JDG", summary: "Ile zapłacisz ZUS i PIT w 2026.", url: "https://jdg-calculator.vercel.app", commits: 21 },
+    { name: "JustTodo", summary: "Lista zadań w pasku menu macOS.", url: "https://github.com/szymonlaskowski/justtodo", commits: 20 },
+    { name: "Clocky", summary: "Timer pomodoro na desktop.", url: "https://github.com/szymonlaskowski/clocky", commits: 13 },
+    { name: "Otomoto Notifier", summary: "SMS o dobrej ofercie.", url: "https://github.com/szymonlaskowski/otomoto-notifier", commits: 7 },
+  ],
+};
+
+export const softwareThingsWork: ProjectGroup = {
+  label: "Software Things",
+  projects: [
+    { name: "Eticod", summary: "Producent etykiet.", url: "https://eticod.pl", commits: 281 },
+    { name: "Avantpage", summary: "Tłumaczenia dla branż regulowanych.", url: "https://avantpage.com", commits: 278 },
+    { name: "Discidius", summary: "Dashboardy do monitoringu sieci.", url: "https://discidius.com/", commits: 123 },
+    { name: "Paczki Mikołajkowe", summary: "Gotowe paczki dla przedszkoli i szkół.", url: "https://paczkimikolajkowe.pl", commits: 83 },
+    { name: "NoviaMed", summary: "Przychodnia.", url: "https://noviamed.com.pl", commits: 68 },
+    { name: "Bielsko-Biała", summary: "Portal miasta.", url: "https://bielsko-biala.pl/" },
+    { name: "RCKiK Katowice", summary: "Centrum krwiodawstwa.", url: "https://rckik-katowice.pl" },
+    { name: "Clinex", summary: "Środki czystości.", url: "https://clinex.com.pl" },
+    { name: "IAA", summary: "WordPress.", url: "https://iaa.org" },
+    { name: "Power2Future", summary: "WordPress na Bedrocku.", url: "https://power2future.pl" },
+  ],
+};
+
+export const clientWork: ProjectGroup = {
+  label: "Zlecenia",
+  projects: [
+    { name: "Wertes", summary: "Sklep BHP na headless WooCommerce.", url: "https://wertes.vercel.app", commits: 429 },
+    { name: "Trychomed", summary: "Gabinet trychologiczny.", url: "https://trychomed.pl", commits: 384 },
+    { name: "Somea", summary: "Noclegi w Ustroniu.", url: "https://somea.pl", commits: 307 },
+    { name: "Restownia", summary: "Sauny i balie ogrodowe.", url: "https://www.restownia.eu", commits: 226 },
+    { name: "Aktywni", summary: "WordPress.", commits: 119 },
+    { name: "Merkury Gliwice", summary: "Salon łazienek i hurtownia.", url: "https://www.merkurygliwice.pl", commits: 30 },
+    { name: "Mateusz Socha", summary: "Strona komika. Bilety i nagrania.", url: "https://mateuszsocha.com/" },
+    { name: "Unity Stomatologiczne", summary: "Montaż unitów dentystycznych.", url: "https://unity-stomatologiczne.vercel.app" },
+    { name: "Healthy Beauty", summary: "Salon kosmetyczny.", url: "https://healthybeauty.pl" },
+    { name: "Oksiline", summary: "Kosmetyki profesjonalne.", url: "https://oksiline.com" },
+  ],
+};
+
+export const jobWork: ProjectGroup = {
+  label: "Etat",
+  projects: [
+    { name: "Adescom VApp", summary: "Front-end aplikacji operatora.", commits: 514 },
+    { name: "FlowCRM", summary: "CRM dla biur nieruchomości.", commits: 298 },
+    { name: "Wystawka", summary: "Sklep Shoper na Allegro, z magazynem.", commits: 121 },
+  ],
+};
 
 export const graveyard: Grave[] = [
   { name: "Flint", years: "2026" },
