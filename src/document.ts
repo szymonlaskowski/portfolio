@@ -1,11 +1,20 @@
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { aboutParagraphs, commercialWork, contactLinks, experiments, projects } from "./content";
+import {
+  aboutParagraphs,
+  archivedRepos,
+  businessSites,
+  commercialWork,
+  contactLinks,
+  experiments,
+  projects,
+} from "./content";
 import type { Work } from "./content";
 
 const lastCommitDate = execSync("git log -1 --format=%cs").toString().trim();
 const MAX_SIZE_PASSES = 10;
+const GITHUB_URL = "https://github.com/szymonlaskowski";
 
 const css = `
     * {
@@ -36,18 +45,19 @@ const css = `
       min-height: 100svh;
       padding: 20px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: auto 1fr auto;
       grid-template-areas:
-        "products clients"
-        "name name"
-        "tools contact";
-      gap: 24px;
+        "products business clients"
+        "name name name"
+        "tools archive contact";
+      gap: 24px 40px;
     }
 
     header {
       grid-area: name;
       align-self: center;
+      padding: 48px 0;
       text-align: center;
     }
 
@@ -57,19 +67,30 @@ const css = `
       white-space: nowrap;
     }
 
-    header p {
-      margin-top: 18px;
+    .tally {
+      margin-top: 20px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .about {
+      margin-top: 6px;
       color: #888;
     }
 
     section {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 4px;
     }
 
     .products {
       grid-area: products;
+    }
+
+    .business {
+      grid-area: business;
     }
 
     .clients {
@@ -80,8 +101,18 @@ const css = `
       grid-area: tools;
     }
 
+    .archive {
+      grid-area: archive;
+    }
+
     .contact {
       grid-area: contact;
+    }
+
+    .business,
+    .archive {
+      align-items: center;
+      text-align: center;
     }
 
     .clients,
@@ -91,6 +122,7 @@ const css = `
     }
 
     .tools,
+    .archive,
     .contact {
       justify-content: flex-end;
     }
@@ -104,37 +136,40 @@ const css = `
       color: #888;
     }
 
-    section a {
-      display: block;
-      max-width: 40ch;
-    }
-
-    section a span {
-      display: block;
+    .summary {
       color: #888;
     }
 
-    section a:hover span,
-    section a:focus-visible span {
+    a:hover .summary,
+    a:focus-visible .summary {
       color: #000;
     }
 
-    .weight {
+    .archive p {
+      max-width: 60ch;
+      color: #555;
+    }
+
+    .archive a {
+      color: #888;
+      white-space: nowrap;
+    }
+
+    .colophon {
       margin-top: 12px;
       color: #888;
     }
 
-    .weight a {
-      display: inline;
+    .colophon a {
       color: #fff;
       text-decoration: underline;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 900px) {
       body {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
-        grid-template-areas: "name" "products" "clients" "tools" "contact";
+        grid-template-areas: "name" "products" "business" "clients" "tools" "archive" "contact";
         gap: 40px;
       }
 
@@ -147,6 +182,9 @@ const css = `
         white-space: normal;
       }
 
+      section,
+      .business,
+      .archive,
       .clients,
       .contact {
         align-items: flex-start;
@@ -171,6 +209,9 @@ export function renderDocument() {
 }
 
 function renderDocumentWithSize(gzipBytes: number) {
+  const projectCount =
+    projects.length + businessSites.length + commercialWork.length + experiments.length + archivedRepos.length;
+
   return `<!-- Cześć. Tak, to specjalnie. -->
 <!DOCTYPE html>
 <html lang="pl">
@@ -191,17 +232,24 @@ function renderDocumentWithSize(gzipBytes: number) {
 
 <header>
   <h1>Szymon Laskowski</h1>
-  <p>${aboutParagraphs.join(" ")}</p>
+  <p class="tally">Projekty: ${projectCount} · Strona: ${gzipBytes} B</p>
+  <p class="about">${aboutParagraphs.join(" ")}</p>
 </header>
 
 ${workGroup("Portale", projects, "products")}
+${workGroup("Firmy", businessSites, "business")}
 ${workGroup("Komercyjne", commercialWork, "clients")}
 ${workGroup("Narzędzia", experiments, "tools")}
+
+<section class="archive">
+  <h2>Archiwum ${countLabel(archivedRepos.length)}</h2>
+  <p>${archivedRepos.map((repo) => `<a href="${GITHUB_URL}/${repo}">${repo}</a>`).join(" / ")}</p>
+</section>
 
 <section class="contact">
   <h2>Kontakt</h2>
 ${contactLinks.map((link) => `  <a href="${link.href}">${link.label}</a>`).join("\n")}
-  <p class="weight">${gzipBytes} B gzip, cała strona · ${lastCommitDate} · <a href="/zrodlo">źródło</a></p>
+  <p class="colophon">${lastCommitDate} · <a href="/zrodlo">źródło</a></p>
 </section>
 
 </body>
@@ -209,11 +257,16 @@ ${contactLinks.map((link) => `  <a href="${link.href}">${link.label}</a>`).join(
 `;
 }
 
-function workGroup(label: string, works: Work[], area: "products" | "clients" | "tools") {
-  const count = String(works.length).padStart(2, "0");
-  const links = works.map((work) => `  <a href="${work.url}">${work.name}<span>${work.summary}</span></a>`);
+function countLabel(count: number) {
+  return String(count).padStart(2, "0");
+}
+
+function workGroup(label: string, works: Work[], area: "products" | "business" | "clients" | "tools") {
+  const links = works.map((work) => {
+    return `  <a href="${work.url}">${work.name} <span class="summary">${work.summary}</span></a>`;
+  });
   return `<section class="${area}">
-  <h2>${label} ${count}</h2>
+  <h2>${label} ${countLabel(works.length)}</h2>
 ${links.join("\n")}
 </section>`;
 }
