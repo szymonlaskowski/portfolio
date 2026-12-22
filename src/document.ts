@@ -1,32 +1,21 @@
 import { createHash } from "node:crypto";
-import { clientWork, contactLinks, graveyard, jobWork, ownWork, softwareThingsWork } from "./content";
+import { clientWork, contactLinks, graveyard, inProgress, portals, tools } from "./content";
 import type { Grave, Project } from "./content";
 
-const NARROWEST_BAR = 4;
-
-type ShippedProject = Project & { kind: string };
-
-const shippedProjects: ShippedProject[] = [];
-for (const group of [ownWork, softwareThingsWork, clientWork, jobWork]) {
-  for (const project of group.projects) {
-    shippedProjects.push({ ...project, kind: group.kind });
-  }
-}
-const totalCount = shippedProjects.length + graveyard.length;
-const description = `Front-end engineer. ${totalCount} projektów mówi za mnie.`;
+const description = "Front-end engineer. Moje projekty mówią za mnie. Ja robię następny.";
 
 const css = `
     @font-face {
-      font-family: Geist;
-      src: url(/fonty/geist-latin-ext.woff2) format("woff2");
+      font-family: "Inter Tight";
+      src: url(/fonty/inter-tight-latin-ext.woff2) format("woff2");
       font-weight: 100 900;
       font-display: swap;
-      unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0;
+      unicode-range: U+0100-02BA, U+1E00-1EFF;
     }
 
     @font-face {
-      font-family: Geist;
-      src: url(/fonty/geist-latin.woff2) format("woff2");
+      font-family: "Inter Tight";
+      src: url(/fonty/inter-tight-latin.woff2) format("woff2");
       font-weight: 100 900;
       font-display: swap;
       unicode-range: U+0000-00FF, U+2000-206F;
@@ -39,19 +28,18 @@ const css = `
     }
 
     html {
-      background: #efeee9;
-      color: #0d0d0d;
-      font: 500 13px/1.3 Geist, Helvetica, Arial, sans-serif;
-      letter-spacing: -.005em;
+      --x: 38vw;
+      --y: 40svh;
+      --lens: 15vw;
+      background: #f8f8f4;
+      color: #191b1a;
+      font: 400 15px/1.3 "Inter Tight", Helvetica, sans-serif;
+      letter-spacing: -.01em;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      height: 100svh;
-      min-height: 480px;
-      padding: 24px 28px;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 20px;
+      overflow-x: clip;
     }
 
     a {
@@ -59,205 +47,252 @@ const css = `
       text-decoration: none;
     }
 
-    h1 {
-      margin-left: -.05em;
-      padding-bottom: .06em;
-      font-size: 11.95vw;
-      font-weight: 600;
-      line-height: .8;
-      letter-spacing: -.065em;
-      white-space: nowrap;
-    }
-
     ul {
-      position: relative;
-      display: flex;
-      gap: 3px;
       list-style: none;
     }
 
-    li {
-      flex: var(--weight) 1 0;
-      min-width: 0;
-      background: #0d0d0d;
+    h1,
+    h2 {
+      font-size: inherit;
+      font-weight: inherit;
     }
 
-    .grave {
-      flex: 0 0 3px;
-      background: #c4c3bc;
+    :focus-visible {
+      outline: 2px solid;
+      outline-offset: 3px;
     }
 
-    .bar {
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 640px;
+      overflow: hidden;
+    }
+
+    .word {
+      position: absolute;
+      inset: 0 0 12svh;
+      display: grid;
+      place-content: center;
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .84;
+      white-space: nowrap;
+    }
+
+    .word span {
       display: block;
-      height: 100%;
-      outline: 0;
+      width: max-content;
     }
 
-    .strip {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .name {
+      font-size: min(22.4vw, 39svh);
     }
 
-    .preview {
+    .soft {
+      filter: blur(clamp(9px, 1.7vw, 30px));
+      -webkit-mask-image: radial-gradient(circle var(--lens) at var(--x) var(--y), transparent 55%, #000);
+      mask-image: radial-gradient(circle var(--lens) at var(--x) var(--y), transparent 55%, #000);
+    }
+
+    .sharp {
+      -webkit-mask-image: radial-gradient(circle var(--lens) at var(--x) var(--y), #000 55%, transparent);
+      mask-image: radial-gradient(circle var(--lens) at var(--x) var(--y), #000 55%, transparent);
+    }
+
+    .swap {
+      justify-items: center;
+      opacity: 0;
+      filter: blur(30px);
+      pointer-events: none;
+      transition: filter .35s cubic-bezier(.23, 1, .32, 1), opacity .2s;
+    }
+
+    body:has(.project:is(:hover, :focus-visible)) :is(.name, .hint) {
+      opacity: 0;
+    }
+
+    header,
+    .foot {
       position: absolute;
       z-index: 1;
-      inset: 0 0 48px;
-      display: none;
-      width: 100%;
-      height: calc(100% - 48px);
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
       padding: 28px;
-      background: #0d0d0d;
-      color: #efeee9;
-      font-size: 8vw;
-      font-weight: 600;
-      line-height: .9;
-      letter-spacing: -.06em;
-      pointer-events: none;
     }
 
-    img.preview {
-      padding: 0;
-      object-fit: cover;
-      object-position: top;
+    header {
+      inset: 0 0 auto;
     }
 
-    .grave .preview {
-      background: #c4c3bc;
-      color: #0d0d0d;
+    header p {
+      grid-column: 1 / 6;
     }
 
-    li:hover .preview,
-    .bar:focus-visible .preview {
-      display: block;
-    }
-
-    ul:has(li:hover) li:not(:hover),
-    ul:has(.bar:focus-visible) li:not(:hover, :focus-within) {
-      opacity: .25;
-    }
-
-    .caption {
-      position: absolute;
-      top: calc(100% + 20px);
-      left: 0;
-      opacity: 0;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    li:hover .caption,
-    .bar:focus-visible .caption {
-      opacity: 1;
-    }
-
-    .caption b {
-      font-weight: 500;
-    }
-
-    .caption small {
-      color: #6b6a64;
-      font-size: inherit;
-    }
-
-    footer,
     nav {
+      grid-column: 7 / 13;
       display: flex;
       justify-content: space-between;
-      gap: 20px;
     }
 
-    ul:has(li:hover, .bar:focus-visible) + footer p {
-      visibility: hidden;
-    }
-
-    nav a:hover {
+    nav a:hover,
+    .wall a:hover {
       text-decoration: underline;
+      text-decoration-thickness: 1px;
       text-underline-offset: 3px;
     }
 
-    nav a:focus-visible {
-      outline: 2px solid;
-      outline-offset: 2px;
+    .foot {
+      inset: auto 0 0;
+      align-items: end;
+      pointer-events: none;
     }
 
-${barWeightRules()}
+    .foot > * {
+      pointer-events: auto;
+    }
 
-    @media (max-width: 760px), (hover: none) {
-      body {
-        height: auto;
-        padding: 16px;
-        display: block;
+    .portals {
+      grid-column: 1 / 5;
+      columns: 2;
+    }
+
+    .project {
+      display: block;
+    }
+
+    .statement {
+      grid-column: 7 / 13;
+    }
+
+    .statement h2 {
+      font-size: clamp(24px, 2.9vw, 46px);
+      line-height: 1.02;
+      letter-spacing: -.045em;
+      text-transform: uppercase;
+    }
+
+    .facts {
+      display: grid;
+      margin-top: 12px;
+    }
+
+    .facts p {
+      grid-area: 1 / 1;
+    }
+
+    .fact {
+      opacity: 0;
+    }
+
+    .wall {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 110px 40px;
+      padding: 130px 28px 120px;
+      font-size: 17px;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+    }
+
+    .own {
+      font-size: clamp(26px, 3.2vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+
+    .summary {
+      font-size: 15px;
+      line-height: 1.2;
+      letter-spacing: -.01em;
+      text-align: right;
+    }
+
+    .others ul {
+      columns: 250px 2;
+      column-gap: 40px;
+    }
+
+    .wall h2 {
+      padding-bottom: 16px;
+      font-size: 15px;
+      letter-spacing: -.01em;
+    }
+
+    .wall li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      break-inside: avoid;
+    }
+
+    .wall li > :first-child {
+      flex-shrink: 0;
+    }
+
+    .date {
+      font-size: 13px;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dead {
+      filter: blur(.17em);
+      transition: filter .35s cubic-bezier(.23, 1, .32, 1);
+    }
+
+    .dead:is(:hover, .near) {
+      filter: none;
+    }
+
+${portals.map(renderRevealRule).join("\n")}
+
+    @media (max-width: 760px) {
+      html {
+        --x: 40vw;
+        --y: 32svh;
+        --lens: 24vw;
       }
 
-      h1 {
-        font-size: 21vw;
-        white-space: normal;
+      header,
+      .foot {
+        padding: 18px;
       }
 
-      ul {
-        margin: 24px 0;
-        flex-direction: column;
+      header p,
+      nav,
+      .portals,
+      .statement {
+        grid-column: 1 / -1;
       }
 
-      li,
-      .grave {
-        flex: none;
-        background: none;
+      nav {
+        justify-content: flex-start;
+        gap: 18px;
       }
 
-      ul:has(li:hover) li:not(:hover) {
-        opacity: 1;
+      .word {
+        inset: 0 0 34svh;
       }
 
-      .bar {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .strip {
-        display: none;
-      }
-
-      .caption {
-        position: static;
+      .statement {
         order: -1;
-        opacity: 1;
-        white-space: normal;
       }
 
-      .caption b {
-        display: block;
+      .wall {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 52px;
+        padding: 80px 18px;
       }
+    }
 
-      .caption .details {
-        display: none;
-      }
-
-      .preview {
-        position: static;
-        display: block;
-        height: calc(var(--weight) * 1.8px);
-        min-height: 100%;
-        padding: 0;
-        font-size: 0;
-      }
-
-      .grave b {
-        display: inline;
-        color: #6b6a64;
-      }
-
-      .grave .preview {
-        height: 3px;
-        min-height: 0;
-        align-self: center;
-      }
-
-      footer {
-        flex-direction: column;
+    @media (prefers-reduced-motion: reduce) {
+      .swap,
+      .dead {
+        transition: none;
       }
     }
   `;
@@ -273,66 +308,121 @@ export function renderDocument() {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base target="_blank">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonty/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonty/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
   <title>Szymon Laskowski</title>
   <meta name="description" content="${description}">
   <meta property="og:title" content="Szymon Laskowski">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="https://szymonlaskowski.pl/opengraph-image.png">
   <style>${css}</style>
+  <script defer src="/ostrosc.js"></script>
   <script defer src="https://umami.szymonlaskowski.pl/script.js" data-website-id="07b51f4e-e8b4-44ba-b74d-462e0c8b1f72" data-domains="www.szymonlaskowski.pl"></script>
 </head>
 <body>
 
-<h1>Szymon Laskowski</h1>
+<div class="hero">
+  <h1 class="word name soft"><span>Szymon</span> <span>Laskowski</span></h1>
+  <div class="word name sharp" aria-hidden="true"><span>Szymon</span><span>Laskowski</span></div>
+${portals.map(renderBigName).join("\n")}
 
-<ul>
-${shippedProjects.map(renderShippedProject).join("\n")}
+  <header>
+    <p>Front-end engineer</p>
+    <nav>
+${contactLinks.map((link) => `      <a href="${link.href}">${link.label}</a>`).join("\n")}
+      <a href="/zrodlo">Źródło</a>
+    </nav>
+  </header>
+
+  <div class="foot">
+    <ul class="portals">
+${portals.map(renderPortal).join("\n")}
+    </ul>
+    <div class="statement">
+      <h2>Moje projekty mówią za mnie.<br>Ja robię następny.</h2>
+      <div class="facts">
+        <p class="hint">Na liście: moje własne portale</p>
+${portals.map(renderFacts).join("\n")}
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wall">
+  <section class="own">
+    <h2>Moje, działa</h2>
+    <ul>
+${[...portals, ...tools].map(renderOwnProject).join("\n")}
+    </ul>
+  </section>
+  <section class="own">
+    <h2>Moje, w trakcie</h2>
+    <ul>
+${inProgress.map(renderOwnProject).join("\n")}
+    </ul>
+  </section>
+  <section class="others">
+    <h2>Dla klientów i firm</h2>
+    <ul>
+${clientWork.map(renderClientProject).join("\n")}
+    </ul>
+  </section>
+  <section class="others">
+    <h2>Umarło</h2>
+    <ul>
 ${graveyard.map(renderGrave).join("\n")}
-</ul>
-
-<footer>
-  <p>${totalCount} projektów. Im grubszy pasek, tym więcej commitów. Szare leżą na cmentarzu.</p>
-  <nav>
-${contactLinks.map((link) => `    <a href="${link.href}">${link.label}</a>`).join("\n")}
-    <a href="/zrodlo">Źródło</a>
-  </nav>
-</footer>
+    </ul>
+  </section>
+</main>
 
 </body>
 </html>
 `;
 }
 
-function barWeightRules() {
-  const rules: string[] = [];
-  shippedProjects.forEach((project, index) => {
-    const weight = Math.max(NARROWEST_BAR, Math.sqrt(project.commits ?? 0));
-    rules.push(`    #p${index + 1} { --weight: ${weight.toFixed(1)}; }`);
-  });
-  return rules.join("\n");
+function renderRevealRule(_project: Project, index: number) {
+  return `    body:has(#project-${index}:is(:hover, :focus-visible)) :is(#name-${index}, #fact-${index}) { opacity: 1; filter: none; }`;
 }
 
-function renderShippedProject(project: ShippedProject, index: number) {
-  const commits = project.commits === undefined ? "" : `, commity: ${project.commits}`;
-  const caption = `<span class="caption"><b>${project.name}</b> <small>${project.summary}</small> <small class="details">${project.kind}${commits}</small></span>`;
-  const content = `${renderPreview(project)}${caption}`;
+function renderBigName(project: Project, index: number) {
+  return `  <p class="word swap" id="name-${index}" aria-hidden="true"><span>${project.name}</span></p>`;
+}
+
+function renderPortal(project: Project, index: number) {
+  return `      <li><a class="project" id="project-${index}" href="${project.url}">${project.name}</a></li>`;
+}
+
+function renderFacts(project: Project, index: number) {
+  const facts = [project.summary];
+  if (project.lines !== undefined) {
+    facts.push(`${project.lines.toLocaleString("pl-PL", { useGrouping: "always" })} linii kodu`);
+  }
+  if (project.lastChange !== undefined) {
+    facts.push(formatDate(project.lastChange));
+  }
+  return `        <p class="fact" id="fact-${index}">${facts.join(", ")}</p>`;
+}
+
+function renderOwnProject(project: Project) {
+  return `      <li>${renderName(project)}<span class="summary">${project.summary}</span></li>`;
+}
+
+function renderClientProject(project: Project) {
+  const date = project.lastChange === undefined ? "" : `<span class="date">${formatDate(project.lastChange)}</span>`;
+  return `      <li>${renderName(project)}${date}</li>`;
+}
+
+function renderName(project: Project) {
   if (project.url === undefined) {
-    return `  <li id="p${index + 1}"><div class="bar">${content}</div></li>`;
+    return `<span>${project.name}</span>`;
   }
-  return `  <li id="p${index + 1}"><a class="bar" href="${project.url}">${content}</a></li>`;
-}
-
-function renderPreview(project: Project) {
-  if (project.screenshot === undefined) {
-    return `<span class="preview" aria-hidden="true">${project.name}</span>`;
-  }
-  const strip = `<img class="strip" src="/projekty/${project.screenshot}-pasek.avif" alt="" loading="lazy">`;
-  const preview = `<img class="preview" src="/projekty/${project.screenshot}.avif" alt="" loading="lazy">`;
-  return `${strip}${preview}`;
+  return `<a href="${project.url}">${project.name}</a>`;
 }
 
 function renderGrave(grave: Grave) {
-  const caption = `<span class="caption"><b>${grave.name}</b> <small>cmentarz, ${grave.years}</small></span>`;
-  return `  <li class="grave"><div class="bar"><span class="preview" aria-hidden="true">${grave.name}</span>${caption}</div></li>`;
+  return `      <li><span class="dead">${grave.name}</span><span class="date">${grave.years}</span></li>`;
+}
+
+function formatDate(isoDate: string) {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}.${month}.${year}`;
 }
