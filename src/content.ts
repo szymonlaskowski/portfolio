@@ -6,7 +6,7 @@ export type Project = {
 };
 
 export type ProjectGroup = {
-  label: string;
+  kind: string;
   projects: Project[];
 };
 
@@ -24,10 +24,17 @@ export const gitStats = {
   busiestDayCommits: 226,
   afterMidnightCommits: 177,
   weekendCommits: 1487,
+  commitsPerYear: [
+    { year: "2022", commits: 8 },
+    { year: "2023", commits: 1 },
+    { year: "2024", commits: 586 },
+    { year: "2025", commits: 420 },
+    { year: "2026", commits: 8231 },
+  ],
 };
 
 export const ownWork: ProjectGroup = {
-  label: "Własne",
+  kind: "własne",
   projects: [
     { name: "Grafeo", summary: "Grafiki i czas pracy dla sieci lokali.", url: "https://grafeo.app", commits: 2732 },
     { name: "RynkoRadar", summary: "Ceny mieszkań w Polsce na mapie.", url: "https://rynkoradar.pl", commits: 1219 },
@@ -45,7 +52,7 @@ export const ownWork: ProjectGroup = {
 };
 
 export const softwareThingsWork: ProjectGroup = {
-  label: "Software Things",
+  kind: "agencja",
   projects: [
     { name: "Eticod", summary: "Producent etykiet.", url: "https://eticod.pl", commits: 281 },
     { name: "Avantpage", summary: "Tłumaczenia dla branż regulowanych.", url: "https://avantpage.com", commits: 278 },
@@ -61,7 +68,7 @@ export const softwareThingsWork: ProjectGroup = {
 };
 
 export const clientWork: ProjectGroup = {
-  label: "Zlecenia",
+  kind: "zlecenie",
   projects: [
     { name: "Wertes", summary: "Sklep BHP na headless WooCommerce.", url: "https://wertes.vercel.app", commits: 429 },
     { name: "Trychomed", summary: "Gabinet trychologiczny.", url: "https://trychomed.pl", commits: 384 },
@@ -77,7 +84,7 @@ export const clientWork: ProjectGroup = {
 };
 
 export const jobWork: ProjectGroup = {
-  label: "Etat",
+  kind: "etat",
   projects: [
     { name: "Adescom VApp", summary: "Front-end aplikacji operatora.", commits: 514 },
     { name: "FlowCRM", summary: "CRM dla biur nieruchomości.", commits: 298 },
