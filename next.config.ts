@@ -16,7 +16,7 @@ const csp = [
   `script-src 'self' ${umamiOrigin}`,
   `style-src 'sha256-${styleHash}'`,
   "img-src 'self'",
-  "font-src 'none'",
+  "font-src 'self'",
   `connect-src 'self' ${umamiOrigin}`,
   "form-action 'none'",
   "frame-src 'none'",

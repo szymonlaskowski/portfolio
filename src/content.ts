@@ -3,6 +3,7 @@ export type Project = {
   summary: string;
   url?: string;
   commits?: number;
+  screenshot?: string;
 };
 
 export type ProjectGroup = {
@@ -15,36 +16,18 @@ export type Grave = {
   years: string;
 };
 
-export const gitStats = {
-  measuredOn: "2026-12-21",
-  commits: 9246,
-  firstCommit: "2022-08-31",
-  repositories: 43,
-  activeDays: 383,
-  busiestDayCommits: 226,
-  afterMidnightCommits: 177,
-  weekendCommits: 1487,
-  commitsPerYear: [
-    { year: "2022", commits: 8 },
-    { year: "2023", commits: 1 },
-    { year: "2024", commits: 586 },
-    { year: "2025", commits: 420 },
-    { year: "2026", commits: 8231 },
-  ],
-};
-
 export const ownWork: ProjectGroup = {
   kind: "własne",
   projects: [
-    { name: "Grafeo", summary: "Grafiki i czas pracy dla sieci lokali.", url: "https://grafeo.app", commits: 2732 },
-    { name: "RynkoRadar", summary: "Ceny mieszkań w Polsce na mapie.", url: "https://rynkoradar.pl", commits: 1219 },
-    { name: "Klasykoteka", summary: "Ogłoszenia klasycznych aut.", url: "https://www.klasykoteka.pl/", commits: 340 },
-    { name: "Co Przeszło", summary: "Ustawy po ludzku. I kto jak głosował.", url: "https://coprzeszlo.pl/", commits: 310 },
-    { name: "Who's Delusional", summary: "Wrzucasz kłótnię, obcy głosują.", url: "https://whosdelusional.com", commits: 168 },
-    { name: "freeresumefrfr", summary: "Kreator CV bez paywalla.", url: "https://freeresumefrfr.vercel.app", commits: 55 },
-    { name: "Hold the Crown", summary: "Jedna korona. Nosi ją ten, kto zapłacił ostatni.", url: "https://holdthecrown.bid", commits: 46 },
+    { name: "Grafeo", summary: "Grafiki i czas pracy dla sieci lokali.", url: "https://grafeo.pro", commits: 2732, screenshot: "grafeo" },
+    { name: "RynkoRadar", summary: "Ceny mieszkań w Polsce na mapie.", url: "https://rynkoradar.pl", commits: 1219, screenshot: "rynkoradar" },
+    { name: "Klasykoteka", summary: "Ogłoszenia klasycznych aut.", url: "https://www.klasykoteka.pl/", commits: 340, screenshot: "klasykoteka" },
+    { name: "Co Przeszło", summary: "Ustawy po ludzku. I kto jak głosował.", url: "https://coprzeszlo.pl/", commits: 310, screenshot: "co-przeszlo" },
+    { name: "Who's Delusional", summary: "Wrzucasz kłótnię, obcy głosują.", url: "https://whosdelusional.com", commits: 168, screenshot: "whos-delusional" },
+    { name: "freeresumefrfr", summary: "Kreator CV bez paywalla.", url: "https://freeresumefrfr.vercel.app", commits: 55, screenshot: "freeresumefrfr" },
+    { name: "Hold the Crown", summary: "Jedna korona. Nosi ją ten, kto zapłacił ostatni.", url: "https://holdthecrown.bid", commits: 46, screenshot: "hold-the-crown" },
     { name: "Teammate Bot", summary: "Bot na Teamsie, który zna firmę.", url: "https://github.com/szymonlaskowski/teammate-bot", commits: 44 },
-    { name: "Kalkulator JDG", summary: "Ile zapłacisz ZUS i PIT w 2026.", url: "https://jdg-calculator.vercel.app", commits: 21 },
+    { name: "Kalkulator JDG", summary: "Ile zapłacisz ZUS i PIT w 2026.", url: "https://ilezostanie.com", commits: 21, screenshot: "kalkulator-jdg" },
     { name: "JustTodo", summary: "Lista zadań w pasku menu macOS.", url: "https://github.com/szymonlaskowski/justtodo", commits: 20 },
     { name: "Clocky", summary: "Timer pomodoro na desktop.", url: "https://github.com/szymonlaskowski/clocky", commits: 13 },
     { name: "Otomoto Notifier", summary: "SMS o dobrej ofercie.", url: "https://github.com/szymonlaskowski/otomoto-notifier", commits: 7 },
@@ -54,32 +37,30 @@ export const ownWork: ProjectGroup = {
 export const softwareThingsWork: ProjectGroup = {
   kind: "agencja",
   projects: [
-    { name: "Eticod", summary: "Producent etykiet.", url: "https://eticod.pl", commits: 281 },
-    { name: "Avantpage", summary: "Tłumaczenia dla branż regulowanych.", url: "https://avantpage.com", commits: 278 },
-    { name: "Discidius", summary: "Dashboardy do monitoringu sieci.", url: "https://discidius.com/", commits: 123 },
-    { name: "Paczki Mikołajkowe", summary: "Gotowe paczki dla przedszkoli i szkół.", url: "https://paczkimikolajkowe.pl", commits: 83 },
-    { name: "NoviaMed", summary: "Przychodnia.", url: "https://noviamed.com.pl", commits: 68 },
-    { name: "Bielsko-Biała", summary: "Portal miasta.", url: "https://bielsko-biala.pl/" },
-    { name: "RCKiK Katowice", summary: "Centrum krwiodawstwa.", url: "https://rckik-katowice.pl" },
-    { name: "Clinex", summary: "Środki czystości.", url: "https://clinex.com.pl" },
-    { name: "IAA", summary: "WordPress.", url: "https://iaa.org" },
-    { name: "Power2Future", summary: "WordPress na Bedrocku.", url: "https://power2future.pl" },
+    { name: "Eticod", summary: "Producent etykiet.", url: "https://eticod.pl", commits: 281, screenshot: "eticod" },
+    { name: "Avantpage", summary: "Tłumaczenia dla branż regulowanych.", url: "https://avantpage.com", commits: 278, screenshot: "avantpage" },
+    { name: "Discidius", summary: "Dashboardy do monitoringu sieci.", url: "https://discidius.com/", commits: 123, screenshot: "discidius" },
+    { name: "Paczki Mikołajkowe", summary: "Gotowe paczki dla przedszkoli i szkół.", url: "https://paczkimikolajkowe.pl", commits: 83, screenshot: "paczki-mikolajkowe" },
+    { name: "NoviaMed", summary: "Przychodnia.", url: "https://noviamed.com.pl", commits: 68, screenshot: "noviamed" },
+    { name: "Bielsko-Biała", summary: "Portal miasta.", url: "https://bielsko-biala.pl/", screenshot: "bielsko-biala" },
+    { name: "RCKiK Katowice", summary: "Centrum krwiodawstwa.", url: "https://rckik-katowice.pl", screenshot: "rckik-katowice" },
+    { name: "Clinex", summary: "Środki czystości.", url: "https://clinex.com.pl", screenshot: "clinex" },
+    { name: "IAA", summary: "WordPress." },
+    { name: "Power2Future", summary: "WordPress na Bedrocku." },
   ],
 };
 
 export const clientWork: ProjectGroup = {
   kind: "zlecenie",
   projects: [
-    { name: "Wertes", summary: "Sklep BHP na headless WooCommerce.", url: "https://wertes.vercel.app", commits: 429 },
-    { name: "Trychomed", summary: "Gabinet trychologiczny.", url: "https://trychomed.pl", commits: 384 },
-    { name: "Somea", summary: "Noclegi w Ustroniu.", url: "https://somea.pl", commits: 307 },
-    { name: "Restownia", summary: "Sauny i balie ogrodowe.", url: "https://www.restownia.eu", commits: 226 },
+    { name: "Wertes", summary: "Sklep BHP na headless WooCommerce.", url: "https://wertes.vercel.app", commits: 429, screenshot: "wertes" },
+    { name: "Trychomed", summary: "Gabinet trychologiczny.", commits: 384 },
+    { name: "Somea", summary: "Sklep z kosmetykami z Hiszpanii.", url: "https://someacosmetics.pl", commits: 307, screenshot: "somea" },
+    { name: "Restownia", summary: "Sauny i balie ogrodowe.", commits: 226 },
     { name: "Aktywni", summary: "WordPress.", commits: 119 },
-    { name: "Merkury Gliwice", summary: "Salon łazienek i hurtownia.", url: "https://www.merkurygliwice.pl", commits: 30 },
-    { name: "Mateusz Socha", summary: "Strona komika. Bilety i nagrania.", url: "https://mateuszsocha.com/" },
-    { name: "Unity Stomatologiczne", summary: "Montaż unitów dentystycznych.", url: "https://unity-stomatologiczne.vercel.app" },
-    { name: "Healthy Beauty", summary: "Salon kosmetyczny.", url: "https://healthybeauty.pl" },
-    { name: "Oksiline", summary: "Kosmetyki profesjonalne.", url: "https://oksiline.com" },
+    { name: "Merkury Gliwice", summary: "Salon łazienek i hurtownia.", commits: 30 },
+    { name: "Mateusz Socha", summary: "Strona komika. Bilety i nagrania.", url: "https://mateuszsocha.com/", screenshot: "mateusz-socha" },
+    { name: "Unity Stomatologiczne", summary: "Montaż unitów dentystycznych.", url: "https://unity-stomatologiczne.vercel.app", screenshot: "unity-stomatologiczne" },
   ],
 };
 

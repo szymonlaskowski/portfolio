@@ -1,28 +1,37 @@
-import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { gzipSync } from "node:zlib";
-import { clientWork, contactLinks, gitStats, graveyard, jobWork, ownWork, softwareThingsWork } from "./content";
+import { clientWork, contactLinks, graveyard, jobWork, ownWork, softwareThingsWork } from "./content";
+import type { Grave, Project } from "./content";
 
-const lastCommitDate = execSync("git log -1 --format=%cs").toString().trim();
-const MAX_SIZE_PASSES = 10;
-const BAR_STEPS = 10;
+const NARROWEST_BAR = 4;
 
-type Row = {
-  kind: string;
-  name: string;
-  value: string;
-  barStep: number;
-  summary?: string;
-  url?: string;
-  dead: boolean;
-};
+type ShippedProject = Project & { kind: string };
 
-const shippedRows = buildShippedRows();
-const graveRows = buildGraveRows();
-const allRows = [...shippedRows, ...graveRows];
-const mostCommitsInAYear = Math.max(...gitStats.commitsPerYear.map((entry) => entry.commits));
+const shippedProjects: ShippedProject[] = [];
+for (const group of [ownWork, softwareThingsWork, clientWork, jobWork]) {
+  for (const project of group.projects) {
+    shippedProjects.push({ ...project, kind: group.kind });
+  }
+}
+const totalCount = shippedProjects.length + graveyard.length;
+const description = `Front-end engineer. ${totalCount} projektów mówi za mnie.`;
 
 const css = `
+    @font-face {
+      font-family: Geist;
+      src: url(/fonty/geist-latin-ext.woff2) format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+      unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0;
+    }
+
+    @font-face {
+      font-family: Geist;
+      src: url(/fonty/geist-latin.woff2) format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+2000-206F;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -30,19 +39,19 @@ const css = `
     }
 
     html {
-      background: #000;
-      color: #fff;
-      font: 11px/1.5 ui-monospace, Menlo, monospace;
-      text-transform: lowercase;
+      background: #efeee9;
+      color: #0d0d0d;
+      font: 500 13px/1.3 Geist, Helvetica, Arial, sans-serif;
+      letter-spacing: -.005em;
     }
 
     body {
-      min-height: 100svh;
-      padding: 20px;
+      height: 100svh;
+      min-height: 480px;
+      padding: 24px 28px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto 1fr auto auto;
-      gap: 16px;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 20px;
     }
 
     a {
@@ -50,136 +59,136 @@ const css = `
       text-decoration: none;
     }
 
-    a:hover,
-    a:focus-visible {
-      background: #fff;
-      color: #000;
+    h1 {
+      margin-left: -.05em;
+      padding-bottom: .06em;
+      font-size: 11.95vw;
+      font-weight: 600;
+      line-height: .8;
+      letter-spacing: -.065em;
+      white-space: nowrap;
+    }
+
+    ul {
+      position: relative;
+      display: flex;
+      gap: 3px;
+      list-style: none;
+    }
+
+    li {
+      flex: var(--weight) 1 0;
+      min-width: 0;
+      background: #0d0d0d;
+    }
+
+    .grave {
+      flex: 0 0 3px;
+      background: #c4c3bc;
+    }
+
+    .bar {
+      display: block;
+      height: 100%;
       outline: 0;
     }
 
-    .ruler,
-    footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 4px 16px;
-      font-size: 10px;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-    }
-
-    .ruler {
-      padding-top: 6px;
-      border-top: 1px solid #fff;
-    }
-
-    h1 {
-      font: 900 12.6vw/.8 "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-stretch: condensed;
-      letter-spacing: -.055em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .numbers {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      border-top: 1px solid #444;
-    }
-
-    .numbers p,
-    .years h2 {
-      padding: 6px 8px 0 0;
-      color: #888;
-      font-size: 10px;
-      font-weight: 400;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-    }
-
-    .numbers p {
-      border-right: 1px solid #222;
-    }
-
-    .numbers b {
+    .strip {
       display: block;
-      color: #fff;
-      font: 200 44px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
-      letter-spacing: -.04em;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
-    .lists {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr));
-      gap: 32px 20px;
+    .preview {
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 48px;
+      display: none;
+      width: 100%;
+      height: calc(100% - 48px);
+      padding: 28px;
+      background: #0d0d0d;
+      color: #efeee9;
+      font-size: 8vw;
+      font-weight: 600;
+      line-height: .9;
+      letter-spacing: -.06em;
+      pointer-events: none;
     }
 
-    ol {
-      list-style: none;
-      columns: 300px 2;
-      column-gap: 20px;
-      column-rule: 1px solid #222;
+    img.preview {
+      padding: 0;
+      object-fit: cover;
+      object-position: top;
     }
 
-    .row {
-      display: grid;
-      grid-template-columns: 3ch 8ch minmax(0, 1fr) 40px 9ch;
-      gap: 8px;
-      align-items: center;
-      break-inside: avoid;
+    .grave .preview {
+      background: #c4c3bc;
+      color: #0d0d0d;
     }
 
-    .row span:nth-child(3) {
-      overflow: hidden;
+    li:hover .preview,
+    .bar:focus-visible .preview {
+      display: block;
+    }
+
+    ul:has(li:hover) li:not(:hover),
+    ul:has(.bar:focus-visible) li:not(:hover, :focus-within) {
+      opacity: .25;
+    }
+
+    .caption {
+      position: absolute;
+      top: calc(100% + 20px);
+      left: 0;
+      opacity: 0;
       white-space: nowrap;
-      text-overflow: ellipsis;
+      pointer-events: none;
     }
 
-    .row span:last-child {
-      text-align: right;
+    li:hover .caption,
+    .bar:focus-visible .caption {
+      opacity: 1;
     }
 
-    .row i {
-      height: 3px;
-      background: currentColor;
+    .caption b {
+      font-weight: 500;
     }
 
-    .head,
-    .dead {
-      color: #555;
+    .caption small {
+      color: #6b6a64;
+      font-size: inherit;
     }
 
-    .years {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
-      border-top: 1px solid #444;
+    footer,
+    nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
     }
 
-    .years p {
-      padding-top: 6px;
-      display: grid;
-      gap: 4px;
+    ul:has(li:hover, .bar:focus-visible) + footer p {
+      visibility: hidden;
     }
 
-    .years i {
-      height: 3px;
-      background: #fff;
+    nav a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    footer {
-      color: #888;
+    nav a:focus-visible {
+      outline: 2px solid;
+      outline-offset: 2px;
     }
 
-    footer a {
-      color: #fff;
-    }
+${barWeightRules()}
 
-${barWidthRules()}
-
-    @media (max-width: 760px) {
+    @media (max-width: 760px), (hover: none) {
       body {
-        padding: 14px;
+        height: auto;
+        padding: 16px;
+        display: block;
       }
 
       h1 {
@@ -187,10 +196,68 @@ ${barWidthRules()}
         white-space: normal;
       }
 
-      .numbers,
-      .years {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        row-gap: 12px;
+      ul {
+        margin: 24px 0;
+        flex-direction: column;
+      }
+
+      li,
+      .grave {
+        flex: none;
+        background: none;
+      }
+
+      ul:has(li:hover) li:not(:hover) {
+        opacity: 1;
+      }
+
+      .bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .strip {
+        display: none;
+      }
+
+      .caption {
+        position: static;
+        order: -1;
+        opacity: 1;
+        white-space: normal;
+      }
+
+      .caption b {
+        display: block;
+      }
+
+      .caption .details {
+        display: none;
+      }
+
+      .preview {
+        position: static;
+        display: block;
+        height: calc(var(--weight) * 1.8px);
+        min-height: 100%;
+        padding: 0;
+        font-size: 0;
+      }
+
+      .grave b {
+        display: inline;
+        color: #6b6a64;
+      }
+
+      .grave .preview {
+        height: 3px;
+        min-height: 0;
+        align-self: center;
+      }
+
+      footer {
+        flex-direction: column;
       }
     }
   `;
@@ -198,19 +265,6 @@ ${barWidthRules()}
 export const styleHash = createHash("sha256").update(css).digest("base64");
 
 export function renderDocument() {
-  let gzipKilobytes = "0";
-  for (let pass = 0; pass < MAX_SIZE_PASSES; pass++) {
-    const html = renderDocumentWithSize(gzipKilobytes);
-    const measuredKilobytes = (gzipSync(html).length / 1024).toLocaleString("pl-PL", { maximumFractionDigits: 1 });
-    if (measuredKilobytes === gzipKilobytes) {
-      return html;
-    }
-    gzipKilobytes = measuredKilobytes;
-  }
-  throw new Error(`Page size did not settle after ${MAX_SIZE_PASSES} passes`);
-}
-
-function renderDocumentWithSize(gzipKilobytes: string) {
   return `<!-- Cześć. Tak, to specjalnie. -->
 <!DOCTYPE html>
 <html lang="pl">
@@ -219,50 +273,30 @@ function renderDocumentWithSize(gzipKilobytes: string) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base target="_blank">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonty/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <title>Szymon Laskowski</title>
-  <meta name="description" content="Front-end engineer. ${allRows.length} projektów mówi za mnie.">
+  <meta name="description" content="${description}">
   <meta property="og:title" content="Szymon Laskowski">
-  <meta property="og:description" content="Front-end engineer. ${allRows.length} projektów mówi za mnie.">
+  <meta property="og:description" content="${description}">
   <meta property="og:image" content="https://szymonlaskowski.pl/opengraph-image.png">
   <style>${css}</style>
   <script defer src="https://umami.szymonlaskowski.pl/script.js" data-website-id="07b51f4e-e8b4-44ba-b74d-462e0c8b1f72" data-domains="www.szymonlaskowski.pl"></script>
 </head>
 <body>
 
-<p class="ruler">
-  <span>Front-end engineer</span>
-  <span>${gitStats.firstCommit} → ${gitStats.measuredOn}</span>
-  <span>Moje projekty mówią za mnie</span>
-</p>
-
 <h1>Szymon Laskowski</h1>
 
-<div class="numbers">
-  ${numberCell(gitStats.commits, `commitów w ${gitStats.repositories} repo`)}
-  ${numberCell(allRows.length, "projektów")}
-  ${numberCell(shippedRows.length, "dowiezionych")}
-  ${numberCell(graveRows.length, "na cmentarzu")}
-  ${numberCell(gitStats.afterMidnightCommits, "commitów po północy")}
-  ${numberCell(gzipKilobytes, "kb waży ta strona")}
-</div>
-
-<div class="lists">
-<ol>
-${renderRows(shippedRows, 0, "commity")}
-</ol>
-<ol start="${shippedRows.length + 1}">
-${renderRows(graveRows, shippedRows.length, "lata")}
-</ol>
-</div>
-
-<section class="years">
-  <h2>Commity w roku</h2>
-${gitStats.commitsPerYear.map(renderYear).join("\n")}
-</section>
+<ul>
+${shippedProjects.map(renderShippedProject).join("\n")}
+${graveyard.map(renderGrave).join("\n")}
+</ul>
 
 <footer>
-${contactLinks.map((link) => `  <a href="${link.href}">${link.label}</a>`).join("\n")}
-  <span><a href="/zrodlo">źródło</a> ${lastCommitDate}</span>
+  <p>${totalCount} projektów. Im grubszy pasek, tym więcej commitów. Szare leżą na cmentarzu.</p>
+  <nav>
+${contactLinks.map((link) => `    <a href="${link.href}">${link.label}</a>`).join("\n")}
+    <a href="/zrodlo">Źródło</a>
+  </nav>
 </footer>
 
 </body>
@@ -270,84 +304,35 @@ ${contactLinks.map((link) => `  <a href="${link.href}">${link.label}</a>`).join(
 `;
 }
 
-function buildShippedRows() {
-  const groups = [ownWork, softwareThingsWork, clientWork, jobWork];
-  let mostCommits = 0;
-  for (const group of groups) {
-    for (const project of group.projects) {
-      mostCommits = Math.max(mostCommits, project.commits ?? 0);
-    }
-  }
-
-  const rows: Row[] = [];
-  for (const group of groups) {
-    for (const project of group.projects) {
-      const commits = project.commits;
-      rows.push({
-        kind: group.kind,
-        name: project.name,
-        value: commits === undefined ? "—" : String(commits),
-        barStep: commits === undefined ? 0 : logarithmicBarStep(commits, mostCommits),
-        summary: project.summary,
-        url: project.url,
-        dead: false,
-      });
-    }
-  }
-  return rows;
-}
-
-function buildGraveRows() {
-  const rows: Row[] = [];
-  for (const grave of graveyard) {
-    rows.push({ kind: "†", name: grave.name, value: grave.years, barStep: 0, dead: true });
-  }
-  return rows;
-}
-
-function logarithmicBarStep(commits: number, mostCommits: number) {
-  return Math.round((Math.log(commits + 1) / Math.log(mostCommits + 1)) * BAR_STEPS);
-}
-
-function linearBarStep(commits: number, mostCommits: number) {
-  return Math.round((commits / mostCommits) * BAR_STEPS);
-}
-
-function barWidthRules() {
+function barWeightRules() {
   const rules: string[] = [];
-  for (let step = 0; step <= BAR_STEPS; step++) {
-    rules.push(`    .w${step} { width: ${(step / BAR_STEPS) * 100}%; }`);
-  }
+  shippedProjects.forEach((project, index) => {
+    const weight = Math.max(NARROWEST_BAR, Math.sqrt(project.commits ?? 0));
+    rules.push(`    #p${index + 1} { --weight: ${weight.toFixed(1)}; }`);
+  });
   return rules.join("\n");
 }
 
-function numberCell(value: number | string, label: string) {
-  return `<p><b>${value}</b>${label}</p>`;
-}
-
-function renderRows(rows: Row[], firstIndex: number, valueLabel: string) {
-  const lines = [headRow(valueLabel)];
-  for (let offset = 0; offset < rows.length; offset++) {
-    lines.push(renderRow(rows[offset], firstIndex + offset));
+function renderShippedProject(project: ShippedProject, index: number) {
+  const commits = project.commits === undefined ? "" : `, commity: ${project.commits}`;
+  const caption = `<span class="caption"><b>${project.name}</b> <small>${project.summary}</small> <small class="details">${project.kind}${commits}</small></span>`;
+  const content = `${renderPreview(project)}${caption}`;
+  if (project.url === undefined) {
+    return `  <li id="p${index + 1}"><div class="bar">${content}</div></li>`;
   }
-  return lines.join("\n");
+  return `  <li id="p${index + 1}"><a class="bar" href="${project.url}">${content}</a></li>`;
 }
 
-function headRow(valueLabel: string) {
-  return `  <li class="row head"><span>nr</span><span>typ</span><span>projekt</span><span></span><span>${valueLabel}</span></li>`;
-}
-
-function renderRow(row: Row, index: number) {
-  const number = String(index + 1).padStart(2, "0");
-  const deadClass = row.dead ? " dead" : "";
-  const cells = `<span>${number}</span><span>${row.kind}</span><span>${row.name}</span><i class="w${row.barStep}"></i><span>${row.value}</span>`;
-  if (row.url === undefined) {
-    return `  <li class="row${deadClass}">${cells}</li>`;
+function renderPreview(project: Project) {
+  if (project.screenshot === undefined) {
+    return `<span class="preview" aria-hidden="true">${project.name}</span>`;
   }
-  return `  <li><a class="row" href="${row.url}" title="${row.summary}">${cells}</a></li>`;
+  const strip = `<img class="strip" src="/projekty/${project.screenshot}-pasek.avif" alt="" loading="lazy">`;
+  const preview = `<img class="preview" src="/projekty/${project.screenshot}.avif" alt="" loading="lazy">`;
+  return `${strip}${preview}`;
 }
 
-function renderYear(entry: { year: string; commits: number }) {
-  const barStep = linearBarStep(entry.commits, mostCommitsInAYear);
-  return `  <p><span>${entry.year} <b>${entry.commits}</b></span><i class="w${barStep}"></i></p>`;
+function renderGrave(grave: Grave) {
+  const caption = `<span class="caption"><b>${grave.name}</b> <small>cmentarz, ${grave.years}</small></span>`;
+  return `  <li class="grave"><div class="bar"><span class="preview" aria-hidden="true">${grave.name}</span>${caption}</div></li>`;
 }
