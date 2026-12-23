@@ -392,7 +392,7 @@ ${clientWork.map(renderClientProject).join("\n")}
     </ul>
   </section>
   <section class="others">
-    <h2>Umarło</h2>
+    <h2>Na nich się uczyłem</h2>
     <ul>
 ${graveyard.map(renderGrave).join("\n")}
     </ul>
