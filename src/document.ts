@@ -341,6 +341,25 @@ ${portals.map(renderRevealRule).join("\n")}
       }
     }
 
+    @media (hover: none) {
+      .swap {
+        display: none;
+      }
+
+      .name span {
+        width: 100%;
+        touch-action: pinch-zoom;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+    }
+
+    @media (hover: none) and (orientation: landscape) {
+      .name span {
+        touch-action: pan-y pinch-zoom;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .swap,
       .dead {
@@ -353,7 +372,7 @@ export const styleHash = createHash("sha256").update(css).digest("base64");
 
 export function renderDocument() {
   const htmlBytes = gzipSync(renderPage(WEIGHT_PLACEHOLDER)).length;
-  const kilobytes = Math.round((htmlBytes + assetBytes()) / 1000);
+  const kilobytes = Math.ceil((htmlBytes + assetBytes()) / 1000);
   return renderPage(String(kilobytes));
 }
 

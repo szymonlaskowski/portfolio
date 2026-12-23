@@ -1,8 +1,9 @@
-const LENS_FOLLOW_SPEED = 0.14;
+const MOUSE_FOLLOW_SPEED = 0.14;
+const TOUCH_FOLLOW_SPEED = 0.35;
 
 const root = document.documentElement;
 const hero = document.querySelector(".hero");
-const heroName = hero.querySelector(".name");
+const heroName = hero.querySelector(".sharp");
 const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isTouchScreen = matchMedia("(hover: none)").matches;
 
@@ -10,15 +11,33 @@ const lens = { x: innerWidth * 0.38, y: heroName.offsetHeight * 0.48 };
 const lensTarget = { ...lens };
 let isLensMoving = false;
 
-fitProjectNames();
-document.fonts.ready.then(fitProjectNames);
-addEventListener("resize", fitProjectNames);
-hero.addEventListener("pointermove", aimLens);
 if (isTouchScreen) {
+  followFinger();
   sharpenGravesOnScroll();
+} else {
+  followMouse();
+  showProjectNamesOnHover();
 }
-if (isTouchScreen && !prefersReducedMotion) {
-  addEventListener("scroll", aimLensByScroll, { passive: true });
+
+function followMouse() {
+  hero.addEventListener("pointermove", aimLens);
+}
+
+function followFinger() {
+  if (!prefersReducedMotion) {
+    addEventListener("scroll", aimLensByScroll, { passive: true });
+  }
+  heroName.addEventListener("pointerdown", (event) => {
+    removeEventListener("scroll", aimLensByScroll);
+    aimLens(event);
+  });
+  heroName.addEventListener("pointermove", aimLens);
+}
+
+function showProjectNamesOnHover() {
+  fitProjectNames();
+  document.fonts.ready.then(fitProjectNames);
+  addEventListener("resize", fitProjectNames);
 }
 
 function fitProjectNames() {
@@ -52,7 +71,7 @@ function pointLensAt(x, y) {
 }
 
 function moveLens() {
-  const speed = prefersReducedMotion ? 1 : LENS_FOLLOW_SPEED;
+  const speed = followSpeed();
   lens.x += (lensTarget.x - lens.x) * speed;
   lens.y += (lensTarget.y - lens.y) * speed;
   root.style.setProperty("--x", `${lens.x}px`);
@@ -63,6 +82,13 @@ function moveLens() {
   if (isLensMoving) {
     requestAnimationFrame(moveLens);
   }
+}
+
+function followSpeed() {
+  if (prefersReducedMotion) {
+    return 1;
+  }
+  return isTouchScreen ? TOUCH_FOLLOW_SPEED : MOUSE_FOLLOW_SPEED;
 }
 
 function sharpenGravesOnScroll() {
