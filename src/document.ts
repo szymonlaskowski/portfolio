@@ -40,6 +40,7 @@ const css = `
       font: 400 15px/1.3 "Inter Tight", Helvetica, sans-serif;
       letter-spacing: -.01em;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -110,10 +111,6 @@ const css = `
       filter: blur(30px);
       pointer-events: none;
       transition: filter .35s cubic-bezier(.23, 1, .32, 1), opacity .2s;
-    }
-
-    body:has(.project:is(:hover, :focus-visible)) :is(.name, .hint) {
-      opacity: 0;
     }
 
     header,
@@ -211,6 +208,7 @@ const css = `
       line-height: 1.2;
       letter-spacing: -.01em;
       text-align: right;
+      text-wrap: balance;
     }
 
     .others ul {
@@ -252,7 +250,13 @@ const css = `
       filter: none;
     }
 
+    @media (hover: hover) {
+      body:has(.project:is(:hover, :focus-visible)) :is(.name, .hint) {
+        opacity: 0;
+      }
+
 ${portals.map(renderRevealRule).join("\n")}
+    }
 
     @media (max-width: 760px) {
       html {
@@ -276,6 +280,19 @@ ${portals.map(renderRevealRule).join("\n")}
       nav {
         justify-content: flex-start;
         gap: 18px;
+        margin: -12px 0;
+      }
+
+      nav a {
+        padding: 12px 0;
+        white-space: nowrap;
+      }
+
+      .portals {
+        columns: 130px;
+        font-size: 19px;
+        line-height: 40px;
+        letter-spacing: -.03em;
       }
 
       .word {
@@ -286,10 +303,41 @@ ${portals.map(renderRevealRule).join("\n")}
         order: -1;
       }
 
+      .statement h2 {
+        font-size: min(6.1vw, 32px);
+      }
+
       .wall {
         grid-template-columns: minmax(0, 1fr);
-        gap: 52px;
+        gap: 72px;
         padding: 80px 18px;
+      }
+
+      .wall li {
+        position: relative;
+        padding: 6px 0;
+      }
+
+      .wall a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+
+      .own {
+        font-size: 38px;
+        line-height: 1;
+      }
+
+      .own li {
+        display: block;
+        padding: 9px 0;
+      }
+
+      .summary {
+        display: block;
+        margin-top: 5px;
+        text-align: left;
       }
     }
 
@@ -353,7 +401,7 @@ ${portals.map(renderBigName).join("\n")}
   <header>
     <p>Front-end engineer</p>
     <nav>
-${contactLinks.map((link) => `      <a href="${link.href}">${link.label}</a>`).join("\n")}
+${contactLinks.map(renderContactLink).join("\n")}
       <a href="/zrodlo">Źródło, ${kilobytes} KB</a>
     </nav>
   </header>
@@ -365,7 +413,7 @@ ${portals.map(renderPortal).join("\n")}
     <div class="statement">
       <h2>Moje projekty mówią za mnie.<br>Ja robię następny.</h2>
       <div class="facts">
-        <p class="hint">Na liście: moje własne portale</p>
+        <p class="hint">Nikt mi ich nie zlecił. Sam chciałem</p>
 ${portals.map(renderFacts).join("\n")}
       </div>
     </div>
@@ -374,19 +422,19 @@ ${portals.map(renderFacts).join("\n")}
 
 <main class="wall">
   <section class="own">
-    <h2>Moje, działa</h2>
+    <h2>Wymyśliłem i działa</h2>
     <ul>
 ${[...portals, ...tools].map(renderOwnProject).join("\n")}
     </ul>
   </section>
   <section class="own">
-    <h2>Moje, w trakcie</h2>
+    <h2>Jeszcze nad tym siedzę</h2>
     <ul>
 ${inProgress.map(renderOwnProject).join("\n")}
     </ul>
   </section>
   <section class="others">
-    <h2>Dla klientów i firm</h2>
+    <h2>Robiłem dla innych</h2>
     <ul>
 ${clientWork.map(renderClientProject).join("\n")}
     </ul>
@@ -404,8 +452,13 @@ ${graveyard.map(renderGrave).join("\n")}
 `;
 }
 
+function renderContactLink(link: { label: string; href: string }) {
+  const target = link.href.startsWith("mailto:") ? ` target="_self"` : "";
+  return `      <a href="${link.href}"${target}>${link.label}</a>`;
+}
+
 function renderRevealRule(_project: Project, index: number) {
-  return `    body:has(#project-${index}:is(:hover, :focus-visible)) :is(#name-${index}, #fact-${index}) { opacity: 1; filter: none; }`;
+  return `      body:has(#project-${index}:is(:hover, :focus-visible)) :is(#name-${index}, #fact-${index}) { opacity: 1; filter: none; }`;
 }
 
 function renderBigName(project: Project, index: number) {

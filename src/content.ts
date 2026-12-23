@@ -12,29 +12,29 @@ export type Grave = {
 };
 
 export const portals: Project[] = [
-  { name: "Grafeo", summary: "Grafiki i czas pracy dla sieci lokali", url: "https://grafeo.pro", lines: 178490, lastChange: "2026-12-21" },
-  { name: "RynkoRadar", summary: "Ceny mieszkań w Polsce na mapie", url: "https://rynkoradar.pl", lines: 51357, lastChange: "2026-12-22" },
-  { name: "Co Przeszło", summary: "Ustawy po ludzku. I kto jak głosował", url: "https://coprzeszlo.pl/", lines: 8094, lastChange: "2026-09-21" },
-  { name: "Klasykoteka", summary: "Ogłoszenia klasycznych aut", url: "https://www.klasykoteka.pl/", lines: 16686, lastChange: "2026-10-13" },
-  { name: "freeresumefrfr", summary: "Kreator CV bez paywalla", url: "https://freeresumefrfr.vercel.app", lines: 13979, lastChange: "2026-09-06" },
-  { name: "Who's Delusional", summary: "Wrzucasz kłótnię, obcy głosują", url: "https://whosdelusional.com", lines: 26054, lastChange: "2026-11-06" },
+  { name: "Grafeo", summary: "Układa grafik całej restauracji jednym kliknięciem", url: "https://grafeo.pro", lines: 178490, lastChange: "2026-12-21" },
+  { name: "RynkoRadar", summary: "Pokazuję na mapie, ile kosztują mieszkania", url: "https://rynkoradar.pl", lines: 51357, lastChange: "2026-12-22" },
+  { name: "Co Przeszło", summary: "Tłumaczę ustawy na ludzki. I pokazuję, kto jak głosował", url: "https://coprzeszlo.pl/", lines: 8094, lastChange: "2026-09-21" },
+  { name: "Klasykoteka", summary: "Giełda dla ludzi, którzy wolą stare auta", url: "https://www.klasykoteka.pl/", lines: 16686, lastChange: "2026-10-13" },
+  { name: "freeresumefrfr", summary: "Robisz CV i naprawdę nic nie płacisz", url: "https://freeresumefrfr.vercel.app", lines: 13979, lastChange: "2026-09-06" },
+  { name: "Who's Delusional", summary: "Wrzucasz kłótnię, obcy mówią, kto przesadza", url: "https://whosdelusional.com", lines: 26054, lastChange: "2026-11-06" },
   { name: "Hold the Crown", summary: "Jedna korona. Nosi ją ten, kto zapłacił ostatni", url: "https://holdthecrown.bid", lines: 6455, lastChange: "2026-11-14" },
-  { name: "Kalkulator JDG", summary: "Ile zapłacisz ZUS i PIT", url: "https://ilezostanie.com", lines: 4195, lastChange: "2026-06-07" },
+  { name: "Kalkulator JDG", summary: "Liczę, ile ci zostanie po ZUS i podatkach", url: "https://ilezostanie.com", lines: 4195, lastChange: "2026-06-07" },
 ];
 
 export const tools: Project[] = [
-  { name: "JustTodo", summary: "Lista zadań w pasku menu macOS", url: "https://github.com/szymonlaskowski/justtodo", lines: 581, lastChange: "2026-10-04" },
-  { name: "Teammate Bot", summary: "Bot na Teamsie, który zna firmę", url: "https://github.com/szymonlaskowski/teammate-bot", lastChange: "2026-03-22" },
-  { name: "Clocky", summary: "Timer pomodoro na desktop", url: "https://github.com/szymonlaskowski/clocky", lines: 1447, lastChange: "2026-01-16" },
-  { name: "Otomoto Notifier", summary: "SMS o dobrej ofercie", url: "https://github.com/szymonlaskowski/otomoto-notifier", lastChange: "2025-02-10" },
+  { name: "JustTodo", summary: "Lista zadań na Maca. I nic więcej", url: "https://github.com/szymonlaskowski/justtodo", lines: 581, lastChange: "2026-10-04" },
+  { name: "Teammate Bot", summary: "Pytasz na Teamsie, a on zna twoją firmę", url: "https://github.com/szymonlaskowski/teammate-bot", lastChange: "2026-03-22" },
+  { name: "Clocky", summary: "Pilnuje, kiedy pracować, a kiedy odpocząć", url: "https://github.com/szymonlaskowski/clocky", lines: 1447, lastChange: "2026-01-16" },
+  { name: "Otomoto Notifier", summary: "Pisze SMS, gdy trafi się dobre auto", url: "https://github.com/szymonlaskowski/otomoto-notifier", lastChange: "2025-02-10" },
 ];
 
 export const inProgress: Project[] = [
-  { name: "Flint", summary: "Survival na wielu graczy w Unity", lines: 104655, lastChange: "2026-11-03" },
-  { name: "Into the Mud", summary: "Płacisz i wrzucasz to w błoto", lines: 11963, lastChange: "2026-11-14" },
-  { name: "One Prompt Page", summary: "Strona budowana płatnymi promptami", lines: 7617, lastChange: "2026-11-14" },
-  { name: "Restaurant POS", summary: "Kasa dla restauracji", lines: 15453, lastChange: "2026-10-22" },
-  { name: "Loyalty", summary: "Program lojalnościowy", lines: 12922, lastChange: "2026-10-05" },
+  { name: "Flint", summary: "Robię własny survival na wielu graczy", lines: 104655, lastChange: "2026-11-03" },
+  { name: "Into the Mud", summary: "Wyrzucasz w błoto prawdziwe pieniądze", lines: 11963, lastChange: "2026-11-14" },
+  { name: "One Prompt Page", summary: "Płacisz za prompt i zmieniasz stronę", lines: 7617, lastChange: "2026-11-14" },
+  { name: "Restaurant POS", summary: "Robię kasę dla restauracji", lines: 15453, lastChange: "2026-10-22" },
+  { name: "Loyalty", summary: "Robię punkty dla stałych klientów", lines: 12922, lastChange: "2026-10-05" },
 ];
 
 export const clientWork: Project[] = [
@@ -92,7 +92,7 @@ export const graveyard: Grave[] = [
 ];
 
 export const contactLinks = [
-  { label: "Mail", href: "mailto:szymon@szymonlaskowski.pl" },
+  { label: "Napisz", href: "mailto:szymon@szymonlaskowski.pl" },
   { label: "GitHub", href: "https://github.com/szymonlaskowski" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/szymon-laskowski-5b866920a/" },
 ];
