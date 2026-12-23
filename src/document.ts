@@ -1,8 +1,12 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { clientWork, contactLinks, graveyard, inProgress, portals, tools } from "./content";
 import type { Grave, Project } from "./content";
 
 const description = "Front-end engineer. Moje projekty mówią za mnie. Ja robię następny.";
+const UMAMI_SCRIPT_BYTES = 1468;
+const WEIGHT_PLACEHOLDER = "00";
 
 const css = `
     @font-face {
@@ -300,6 +304,27 @@ ${portals.map(renderRevealRule).join("\n")}
 export const styleHash = createHash("sha256").update(css).digest("base64");
 
 export function renderDocument() {
+  const htmlBytes = gzipSync(renderPage(WEIGHT_PLACEHOLDER)).length;
+  const kilobytes = Math.round((htmlBytes + assetBytes()) / 1000);
+  return renderPage(String(kilobytes));
+}
+
+function assetBytes() {
+  const scriptBytes = gzipSync(readFileSync("public/ostrosc.js")).length;
+  const uncompressedFiles = [
+    "public/favicon.svg",
+    "public/fonty/inter-tight-latin.woff2",
+    "public/fonty/inter-tight-latin-ext.woff2",
+  ];
+
+  let bytes = UMAMI_SCRIPT_BYTES + scriptBytes;
+  for (const file of uncompressedFiles) {
+    bytes += readFileSync(file).length;
+  }
+  return bytes;
+}
+
+function renderPage(kilobytes: string) {
   return `<!-- Cześć. Tak, to specjalnie. -->
 <!DOCTYPE html>
 <html lang="pl">
@@ -329,7 +354,7 @@ ${portals.map(renderBigName).join("\n")}
     <p>Front-end engineer</p>
     <nav>
 ${contactLinks.map((link) => `      <a href="${link.href}">${link.label}</a>`).join("\n")}
-      <a href="/zrodlo">Źródło</a>
+      <a href="/zrodlo">Źródło, ${kilobytes} KB</a>
     </nav>
   </header>
 
